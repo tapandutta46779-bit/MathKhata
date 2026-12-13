@@ -84,6 +84,46 @@ test('ruled page is the editor and stores mixed text and structured math line by
   expect(exported.notebook.pages[0].drawings).toEqual([]);
 });
 
+test('notebook restore reports storage failures and safely opens a duplicate backup', async ({ page }) => {
+  await page.goto('/');
+  const title = page.getByLabel('Notebook title');
+  const originalTitle = 'My Math Notebook';
+  await expect(title).toHaveValue(originalTitle);
+  await writeMathLine(page, String.raw`\frac{3}{7}`);
+  await expect(page.getByRole('button', { name: /Saved locally/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Notebook menu' }).click();
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: 'Export structured JSON' }).click();
+  const backup = await (await downloadPromise).path();
+
+  // Fail exactly the next notebook write, leaving the test browser's
+  // database otherwise usable so we can retry the same backup.
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args: Parameters<typeof put>) {
+      if (this.name !== 'notebooks') return put.apply(this, args);
+      IDBObjectStore.prototype.put = put;
+      throw new DOMException('Storage quota exceeded', 'QuotaExceededError');
+    };
+  });
+
+  const input = page.getByLabel('Import Math Notebook JSON');
+  await input.setInputFiles(backup);
+  await expect(page.getByRole('alert')).toContainText('Import failed without changing your notebook');
+  await expect(title).toHaveValue(originalTitle);
+  await expect(page.getByText(/^Imported “/)).toHaveCount(0);
+
+  await input.setInputFiles(backup);
+  const restoredTitle = originalTitle + ' (imported)';
+  await expect(title).toHaveValue(restoredTitle);
+  await expect(page.getByText(`Imported “${restoredTitle}” as a validated local notebook.`)).toBeVisible();
+  const restored = page.locator('math-field.math-editor');
+  await expect(restored).toHaveCount(1);
+  await expect.poll(() => restored.evaluate((element) => (element as HTMLInputElement).value))
+    .toBe(String.raw`\frac{3}{7}`);
+});
+
 test('central math controls retain keyboard, insertion menu, symbols, and structured notation', async ({ page }) => {
   await page.goto('/');
   await selectWritingMode(page, 'Math only');

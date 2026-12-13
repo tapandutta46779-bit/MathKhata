@@ -81,7 +81,7 @@ interface NotebookState {
   createNewNotebook: () => Promise<void>;
   deleteNotebook: (id: string) => Promise<void>;
   openNotebook: (id: string) => Promise<void>;
-  importNotebook: (notebook: Notebook) => Promise<void>;
+  importNotebook: (notebook: Notebook) => Promise<Notebook | null>;
   renameNotebook: (title: string) => void;
   setCurrentPage: (pageId: string) => void;
   setSelectedObject: (objectId: string | null) => void;
@@ -409,10 +409,12 @@ export const useNotebookStore = create<NotebookState>((set, get) => {
           errorMessage: null,
         });
         await get().refreshLibrary();
+        return notebook;
       } catch (error) {
         set({
           errorMessage: `Import failed without changing your notebook: ${error instanceof Error ? error.message : 'Unknown error'}`,
         });
+        return null;
       }
     },
 
