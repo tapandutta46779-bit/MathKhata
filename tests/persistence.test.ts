@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addObject, createMathObject, createNotebook, updateObject } from '../src/domain/notebook';
 import {
   database,
@@ -7,6 +7,8 @@ import {
   loadNotebook,
   saveNotebook,
 } from '../src/persistence/database';
+
+import { useNotebookStore } from '../src/store/notebookStore';
 
 describe('IndexedDB persistence', () => {
   beforeEach(async () => {
@@ -47,6 +49,29 @@ describe('IndexedDB persistence', () => {
       x: 281,
       y: 377,
     });
+  });
+  it('reports a failed restore and returns the saved copy after a successful retry', async () => {
+    const original = createNotebook('Research notes');
+    await saveNotebook(original);
+    await useNotebookStore.getState().openNotebook(original.id);
+
+    const put = vi.spyOn(database.notebooks, 'put').mockRejectedValueOnce(new Error('Storage quota exceeded'));
+    try {
+      const rejected = await useNotebookStore.getState().importNotebook(original);
+      expect(rejected).toBeNull();
+      expect(useNotebookStore.getState().notebook).toEqual(original);
+      expect(useNotebookStore.getState().errorMessage).toContain('Storage quota exceeded');
+      expect(await listNotebooks()).toHaveLength(1);
+
+      const restored = await useNotebookStore.getState().importNotebook(original);
+      expect(restored).toMatchObject({ title: 'Research notes (imported)' });
+      expect(restored?.id).not.toBe(original.id);
+      expect(await loadNotebook(restored!.id)).toEqual(restored);
+      expect(await loadNotebook(original.id)).toEqual(original);
+      expect(await listNotebooks()).toHaveLength(2);
+    } finally {
+      put.mockRestore();
+    }
   });
 });
 

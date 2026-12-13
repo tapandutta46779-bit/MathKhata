@@ -329,11 +329,13 @@ export function TopBar({ notebook, pageNumber }: TopBarProps) {
           const file = event.target.files?.[0];
           event.target.value = '';
           if (!file) return;
+          setMenuMessage(null);
           try {
             if (file.size > MAX_IMPORT_BYTES) throw new Error('Import exceeds the 64 MB safety limit.');
             const imported = deserializeNotebook(await file.text());
-            await importNotebook(imported);
-            setMenuMessage(`Imported “${imported.title}” as a validated local notebook.`);
+            const saved = await importNotebook(imported);
+            if (!saved) return;
+            setMenuMessage(`Imported “${saved.title}” as a validated local notebook.`);
             setMenuOpen(false);
           } catch (error) {
             setMenuMessage(
