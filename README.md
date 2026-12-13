@@ -4,6 +4,16 @@ Math Notebook is a local-first mathematical notebook and research workspace for 
 
 Version 1.0 public beta runs as an installable macOS, Windows, or Linux desktop application and as a browser/PWA build. It supports a physical keyboard, trackpad or mouse, and optional microphone access. It has no account, cloud notebook database, personal tracking, or API-key requirement. The public website uses cookie-free aggregate Cloudflare Web Analytics; the desktop application does not. The desktop speech model is downloaded once on first use and cached locally; recorded audio is then transcribed on-device.
 
+## Why I built MathKhata
+
+I built MathKhata as an MIT-licensed, local-first workspace for mathematical research. It’s for students and independent researchers who want to keep editable notation, calculations, graphs, and notes together without needing an account or a cloud notebook. My own research gives me concrete problems to build around:
+
+- **Circulant weighing matrices.** The order-155, weight-100 case falls within the scope of [Strassler’s 1997 table](https://dmgordon.org/circulant-weighing-matrices/) and was still explicitly listed as open in [Arasu, Gordon, and Zhang’s 2021 Table 10](https://www.riversideresearch.org/uploads/2021ArasuGordonZhang-Reprint-CWPaper.pdf#page=12). My [2026 preprint](https://hexagonmath.org/2612.01038v1) proves nonexistence: a matrix with 100 nonzero entries per row would have to fit them into only 31 positions.
+- **A 15-year-old MathOverflow question.** In [2011, Wadim Zudilin asked](https://mathoverflow.net/questions/51186/positivity-of-polynomial-sequences-via-generating-series) whether a nonnegative Gaussian binomial transform forces its polynomial inputs to have nonnegative coefficients. My [manuscript](https://github.com/tapandutta46779-bit/math-research-public/blob/main/manuscripts/gaussian-binomial-transform/gaussian-binomial-transform.pdf) gives a two-input counterexample and goes further: it characterizes which polynomials can occur at a specified index.
+- **OEIS A396949.** My [paper linked from the OEIS entry](https://oeis.org/A396949/a396949.pdf) refutes its proposed counting rate and gives the leading asymptotic.
+
+I’d use Codex to expand regression tests for notation and notebook export, improve contributor documentation, and make desktop releases easier to verify. That would let me spend more time on the mathematics while making MathKhata easier for other researchers to use and contribute to.
+
 ## Desktop application
 
 The desktop build packages the complete notebook, MathLive keyboard and menus, Symbols, Voice, optional AION assistance, 2D/3D graphing, Geometry, Scientific workspace, and floating calculator. Notebook work, deterministic mathematics, and cached speech recognition work offline. The renderer is sandboxed and has no Node.js or unrestricted filesystem access.
