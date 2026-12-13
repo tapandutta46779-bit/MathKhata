@@ -12,7 +12,7 @@ I built MathKhata as an MIT-licensed, local-first workspace for mathematical res
 - **A 15-year-old MathOverflow question.** In [2011, Wadim Zudilin asked](https://mathoverflow.net/questions/51186/positivity-of-polynomial-sequences-via-generating-series) whether a nonnegative Gaussian binomial transform forces its polynomial inputs to have nonnegative coefficients. My [manuscript](https://github.com/tapandutta46779-bit/math-research-public/blob/main/manuscripts/gaussian-binomial-transform/gaussian-binomial-transform.pdf) gives a two-input counterexample and goes further: it characterizes which polynomials can occur at a specified index.
 - **OEIS A396949.** My [paper linked from the OEIS entry](https://oeis.org/A396949/a396949.pdf) refutes its proposed counting rate and gives the leading asymptotic.
 
-I’d use Codex to expand regression tests for notation and notebook export, improve contributor documentation, and make desktop releases easier to verify. That would let me spend more time on the mathematics while making MathKhata easier for other researchers to use and contribute to.
+I’d use Codex to expand regression tests for notation and notebook export, improve contributor documentation, and make desktop releases easier to verify. I develop the mathematical ideas and arguments myself. Codex would support the software work, not write proofs on my behalf.
 
 ## Desktop application
 
